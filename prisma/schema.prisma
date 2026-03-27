@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model TenantOnboardingSettings {
+  id               String   @id @default(cuid())
+  tenantId         String   @unique
+  boardCurriculum  String
+  gradeBands       String[] @default([])
+  subjectDefaults  String[] @default([])
+  pilotDepartments String[] @default([])
+  rolloutState     String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model AssessmentDraft {
+  id               String   @id @default(cuid())
+  tenantId         String
+  createdByUserId  String
+  board            String
+  classLevel       String
+  subject          String
+  topic            String
+  status           String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId])
+}
+
+model DraftQuestion {
+  id         String   @id @default(cuid())
+  draftId    String
+  tenantId   String
+  prompt     String
+  marks      Int
+  difficulty String
+  position   Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([draftId, tenantId])
+}
+
+model DraftBlueprintConfig {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  draftId              String
+  sections             Json
+  difficultyTarget     Json
+  totalMarks           Int
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, draftId])
+}
+
+model DraftChecklistRun {
+  id           String   @id @default(cuid())
+  tenantId     String
+  draftId      String
+  status       String
+  issues       Json
+  summary      Json
+  runAt        DateTime @default(now())
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, draftId, runAt])
+}
+
+model DraftApprovalGate {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  draftId              String
+  approvedByUserId     String?
+  qualityPolicyAck     Boolean  @default(false)
+  approvedAt           DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, draftId])
+}

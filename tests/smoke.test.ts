@@ -1,5 +1,5 @@
-/**
- * Placeholder smoke test file.
- * Test framework wiring is intentionally deferred to a dedicated testing story.
- */
-export const smokeTestPlaceholder = "pending-test-framework-setup";
+import { expect, test } from "vitest";
+
+test("smoke: test runner is configured", () => {
+  expect("ok").toBe("ok");
+});
